@@ -20,6 +20,23 @@
 <article><div class="tag">05 · 자본 배분</div><h2>포트폴리오 배분</h2><canvas id="portfolio"></canvas><div class="controls" id="alloc"></div><p>가중치를 합계 100%로 정규화하여 총예산을 배분합니다.</p></article>
 <article><div class="tag">06 · 3차원 모형</div><h2>창의성·투자액·NPV</h2><canvas id="surface" style="height:320px;cursor:grab"></canvas><p>그래프를 드래그하여 시점을 회전합니다. 선택한 점은 위의 6개 변수로 계산한 현재 NPV입니다.</p><div class="formula">CFₜ′ = I′ × [CFₜ / I + 0.003(q′ − q)]<br>NPV′ = −I′ + Σ CFₜ′ / (1+r)ᵗ<br>위의 투자액, 할인율, 3개 현금흐름, 창의성 점수를 기준으로 표면을 갱신합니다.</div></article>
 </div>
+<aside id="article_compare">
+<div class="tag">기사 비교</div><h2>경제기사로 6개 변수 비교</h2>
+<p class="note">기사 본문을 붙여 넣거나 TXT·MD 파일을 불러오세요. 금액은 백만원 단위로 비교합니다. 기사 내용은 브라우저에서 처리됩니다.</p>
+<style>
+#article_compare textarea{display:block;width:100%;font:inherit;padding:10px;border:1px solid #b8cbd5;border-radius:8px;margin:8px 0}
+#article_compare .actions{margin:10px 0}#article_compare table{border-collapse:collapse;width:100%;font-size:14px}
+#article_compare td,#article_compare th{border-bottom:1px solid #d5e2e9;padding:7px;text-align:left}
+#article_compare .table-wrap{overflow:auto}#article_compare button:disabled{opacity:.55;cursor:default}
+</style>
+<label for="article_file">기사 파일 불러오기</label><input id="article_file" type="file" accept=".txt,.md,text/plain,text/markdown">
+<label for="article_text">기사 본문</label><textarea id="article_text" rows="5" placeholder="기사 본문을 붙여 넣으세요."></textarea>
+<div class="actions"><button id="article_example">가상 기사 예시</button><a href="example_article.txt" download>가상 기사 TXT 다운로드</a><button id="article_extract">추출 · 변수 후보 찾기</button></div>
+<p id="article_status" role="status"></p>
+<div class="table-wrap" id="article_results"></div>
+<p id="article_preview" aria-live="polite"></p>
+<button id="article_apply" disabled>선택 후보를 모형에 적용</button>
+</aside>
 <footer>모든 데이터는 설명용 가정입니다. 3차원 표면은 현재 입력값을 기준으로 계산합니다. 창의성 민감도 0.003은 가정이며 실증 결과가 아닙니다.</footer>
 </main>
 <script>
@@ -89,4 +106,5 @@ document.querySelector('#low').onclick=()=>preset([30,35,30]);document.querySele
 let drag=null,cv=document.querySelector('#surface');cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;angle+=(e.clientX-drag[0])*.012;tilt+=(e.clientY-drag[1])*.008;drag=[e.clientX,e.clientY];drawSurface()};cv.onpointerup=cv.onpointercancel=()=>drag=null;
 document.querySelector('#export').onclick=()=>{let s='I,discount_rate,CF1,CF2,CF3,creative_score,NPV,surface_NPV\n'+[state.I,state.r/100,...flows(),state.q,npv(state.I,state.r/100,flows()).toFixed(4),surfaceNPV(state.q,state.I).toFixed(4)].join(',');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='disney_financial_model.csv';a.click();URL.revokeObjectURL(a.href)};
 controls();draw();window.addEventListener('resize',draw);
-</script></html>
+</script>
+<script src="article_compare.js"></script></html>
