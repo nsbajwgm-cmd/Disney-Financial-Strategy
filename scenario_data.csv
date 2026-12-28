@@ -1,0 +1,4 @@
+﻿scenario,initial,year1,year2,year3,discount_rate,npv
+Low,100,30,35,30,0.1,-21.2622
+Base,100,45,45,40,0.1,8.1518
+High,100,55,55,50,0.1,33.0203

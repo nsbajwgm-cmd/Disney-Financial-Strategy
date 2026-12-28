@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>디즈니 재무전략 인터랙티브 모형</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#183448;font:15px/1.6 "Segoe UI","Malgun Gothic",sans-serif}header{background:#17354a;color:white;padding:30px max(4vw,20px)}h1,h2,h3,p{margin:0}header p{color:#c6dbe5}main{max-width:1450px;margin:auto;padding:22px}aside,article{background:white;border:1px solid #d5e2e9;border-radius:14px;padding:20px}aside{margin-bottom:18px}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:14px 0}.control label{display:flex;justify-content:space-between;font-weight:600}.control input{width:100%;accent-color:#136e88}.metrics,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:16px}.metrics{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:15px 0}.metric{background:#edf5f7;border-radius:9px;padding:12px}.metric b{display:block;font-size:26px;color:#136e88}.tag{font-size:12px;color:#136e88;font-weight:700}canvas{display:block;width:100%;height:285px;touch-action:none}article p{font-size:14px;color:#496274}code{white-space:normal;background:#edf3f6;padding:3px 6px;border-radius:4px}button,select{font:inherit;border:1px solid #b8cbd5;border-radius:8px;padding:7px 12px;background:white;color:#17354a;cursor:pointer}button:hover{background:#edf5f7}.actions{display:flex;gap:8px;flex-wrap:wrap}.note{font-size:13px;color:#526b7b;margin-top:8px}.formula{margin:12px 0;background:#f1f6f8;padding:12px;border-left:3px solid #136e88}h2{font-size:21px}footer{padding:15px;color:#526b7b}
+</style>
+<header><h1>예술적 창의성과 자본 선순환</h1><p>디즈니 철학 기반 Financial Strategy · 실시간 가상 분석</p></header>
+<main>
+<aside><h2>모형 변수 조정</h2><p class="note">슬라이더를 움직이면 모든 그래프가 즉시 갱신됩니다. 금액은 임의의 백만 단위입니다.</p>
+<div class="controls" id="controls"></div>
+<div class="actions"><button id="reset">기본값 복원</button><button id="low">하방 가정</button><button id="base">기준 가정</button><button id="high">상방 가정</button><button id="export">현재 계산 CSV 저장</button></div>
+<div class="metrics"><div class="metric">순현재가치<b id="npv"></b></div><div class="metric">현금흐름 현재가치<b id="pv"></b></div><div class="metric">수익성 지수<b id="pi"></b></div><div class="metric">판정<b id="decision"></b></div></div>
+<div class="formula"><strong>NPV</strong> = −I + CF₁/(1+r) + CF₂/(1+r)² + CF₃/(1+r)³<br><span id="calc"></span></div>
+</aside>
+<div class="grid">
+<article><div class="tag">01 · 민감도</div><h2>할인율별 NPV</h2><canvas id="sensitivity"></canvas><p>현재 투자액과 현금흐름을 고정하고 할인율만 변경합니다. 점은 현재 할인율입니다.</p></article>
+<article><div class="tag">02 · 시나리오</div><h2>투자 시나리오 비교</h2><canvas id="scenarios"></canvas><p>하방·기준·상방의 원래 현금흐름에 현재 투자액과 할인율을 적용합니다.</p></article>
+<article><div class="tag">03 · 선순환</div><h2>자본 재투자 과정</h2><canvas id="cycle"></canvas><p>현금 회수 후 확정 지출과 준비금을 차감한 잔여액을 후속 투자 검토에 사용합니다.</p></article>
+<article><div class="tag">04 · 가상 관계</div><h2>창의성 점수와 가상 NPV</h2><canvas id="scatter"></canvas><p>가정식 2 + 0.75q + 8sin(0.7q)로 생성한 예시입니다. 실제 관측이나 인과 효과가 아닙니다.</p></article>
+<article><div class="tag">05 · 자본 배분</div><h2>포트폴리오 배분</h2><canvas id="portfolio"></canvas><div class="controls" id="alloc"></div><p>가중치를 합계 100%로 정규화하여 총예산을 배분합니다.</p></article>
+<article><div class="tag">06 · 3차원 모형</div><h2>창의성·투자액·NPV</h2><canvas id="surface" style="height:320px;cursor:grab"></canvas><p>그래프를 드래그하여 시점을 회전합니다. 선택한 점은 창의성 점수와 투자액에 따른 가상 NPV입니다.</p><div class="formula">CFₜ = I × (aₜ + 0.003q), a = (0.28, 0.30, 0.25)<br>표면의 할인율은 위에서 조정한 값을 사용합니다.</div></article>
+</div>
+<footer>모든 데이터는 설명용 가정입니다. 3차원 표면의 창의성 효과는 수식에 가정되어 있으며 실증 결과가 아닙니다. 기본 NPV와 3차원 모형은 서로 다른 현금흐름 가정을 사용합니다.</footer>
+</main>
+<script>
+const defaults={I:100,r:10,cf1:45,cf2:45,cf3:40,q:60};
+let state={...defaults},weights=[55,30,15],angle=.65,tilt=.45;
+const specs=[['I','초기 투자액',10,200,1],['r','연 할인율 (%)',0,30,.5],['cf1','1년 차 순현금흐름',0,100,1],['cf2','2년 차 순현금흐름',0,100,1],['cf3','3년 차 순현금흐름',0,100,1],['q','창의성 점수',0,100,1]];
+const colors=['#136e88','#db7342','#7156a5','#379572'];
+function controls(){document.querySelector('#controls').innerHTML=specs.map(([k,n,min,max,step])=>`<div class="control"><label>${n}<span id="v_${k}"></span></label><input id="i_${k}" type="range" min="${min}" max="${max}" step="${step}" value="${state[k]}"></div>`).join('');
+specs.forEach(([k])=>document.querySelector('#i_'+k).oninput=e=>{state[k]=+e.target.value;draw()});}
+document.querySelector('#alloc').innerHTML=['성숙 IP','성장 기획','실험 기획'].map((n,i)=>`<div class="control"><label>${n}<span id="w_${i}"></span></label><input type="range" min="0" max="100" value="${weights[i]}" id="a_${i}"></div>`).join('');
+weights.forEach((_,i)=>document.querySelector('#a_'+i).oninput=e=>{weights[i]=+e.target.value;draw()});
+function npv(I,r,cf){return -I+cf.reduce((s,v,i)=>s+v/(1+r)**(i+1),0)}
+function flows(){return [state.cf1,state.cf2,state.cf3]}
+function surfaceNPV(q,I){return npv(I,state.r/100,[.28,.30,.25].map(a=>I*(a+.003*q)))}
+function canvas(id){let c=document.getElementById(id),d=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;let g=c.getContext('2d');g.scale(d,d);g.font='12px "Segoe UI","Malgun Gothic",sans-serif';return {g,w,h}}
+function text(g,s,x,y,align='left',color='#365267'){g.fillStyle=color;g.textAlign=align;g.fillText(s,x,y)}
+function path(g,pts,color,width=2,fill=null){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(fill){g.closePath();g.fillStyle=fill;g.fill()}g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+function dot(g,x,y,c,r=4){g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle=c;g.fill()}
+function chart(id,xmin,xmax,ymin,ymax,xlab,ylab){let {g,w,h}=canvas(id),l=50,r=w-15,t=20,b=h-40;
+let X=x=>l+(x-xmin)/(xmax-xmin)*(r-l),Y=y=>b-(y-ymin)/(ymax-ymin)*(b-t);
+for(let i=0;i<=4;i++){let v=ymin+(ymax-ymin)*i/4;path(g,[[l,Y(v)],[r,Y(v)]],'#e1e9ee',1);text(g,v.toFixed(0),l-6,Y(v)+4,'right')}
+path(g,[[l,t],[l,b],[r,b]],'#738b9a',1);text(g,xlab,(l+r)/2,h-7,'center');text(g,ylab,5,12);return {g,X,Y,l,r,t,b,w,h}}
+function draw(){
+specs.forEach(([k])=>document.getElementById('v_'+k).textContent=state[k]+(k==='r'?'%':''));
+let I=state.I,r=state.r/100,cf=flows(),v=npv(I,r,cf),pv=v+I;
+document.querySelector('#npv').textContent=v.toFixed(2);document.querySelector('#pv').textContent=pv.toFixed(2);
+document.querySelector('#pi').textContent=(pv/I).toFixed(3);document.querySelector('#decision').textContent=v>0?'양의 NPV':v<0?'음의 NPV':'손익분기';
+document.querySelector('#calc').textContent=`−${I} + ${cf[0]}/${(1+r).toFixed(3)} + ${cf[1]}/${((1+r)**2).toFixed(3)} + ${cf[2]}/${((1+r)**3).toFixed(3)} = ${v.toFixed(2)}`;
+let sc=[[30,35,30],[45,45,40],[55,55,50]],curve=Array.from({length:101},(_,i)=>npv(I,i*.003,cf)),lo=Math.min(0,...curve,...sc.map(c=>npv(I,r,c))),hi=Math.max(1,...curve,...sc.map(c=>npv(I,r,c)));
+let a=chart('sensitivity',0,30,lo-3,hi+3,'할인율 (%)','NPV');
+path(a.g,curve.map((z,i)=>[a.X(i*.3),a.Y(z)]),colors[0],3);
+path(a.g,[[a.X(state.r),a.Y(lo-3)],[a.X(state.r),a.Y(v)]],'#9babb6',1);dot(a.g,a.X(state.r),a.Y(v),colors[1],5);
+for(let x=0;x<=30;x+=10)text(a.g,x,a.X(x),a.b+15,'center');
+let vals=sc.map(c=>npv(I,r,c)),mn=Math.min(0,...vals)-4,mx=Math.max(1,...vals)+5;
+a=chart('scenarios',0,3,mn,mx,'시나리오','NPV');
+vals.forEach((z,i)=>{let x=a.X(i+.5),y=a.Y(z),zero=a.Y(0);a.g.fillStyle=colors[i];a.g.fillRect(x-28,Math.min(y,zero),56,Math.max(1,Math.abs(y-zero)));text(a.g,z.toFixed(2),x,z>=0?y-5:y+14,'center');text(a.g,['하방','기준','상방'][i],x,a.b+15,'center')});
+let c=canvas('cycle'),cx=c.w/2,cy=c.h/2,rx=Math.min(c.w*.34,140),ry=c.h*.33;
+let ns=['창작 의도','제작','유통','현금 회수','재투자'].map((n,i)=>[cx+rx*Math.sin(i*2*Math.PI/5),cy-ry*Math.cos(i*2*Math.PI/5),n]);
+ns.forEach(([x,y],i)=>{let [xx,yy]=ns[(i+1)%5],dx=xx-x,dy=yy-y,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;path(c.g,[[x+ux*27,y+uy*20],[xx-ux*31,yy-uy*23]],'#6d8796',2);let ex=xx-ux*31,ey=yy-uy*23;path(c.g,[[ex-8*ux+4*uy,ey-8*uy-4*ux],[ex,ey],[ex-8*ux-4*uy,ey-8*uy+4*ux]],'#6d8796',2)});
+ns.forEach(([x,y,n],i)=>{dot(c.g,x,y,colors[i%4],26);text(c.g,n,x,y+4,'center','white')});text(c.g,'재투자',cx,cy,'center');text(c.g,'검토',cx,cy+17,'center');
+a=chart('scatter',0,100,-10,95,'창의성 점수 q','가상 NPV');
+path(a.g,[[a.X(0),a.Y(2)],[a.X(100),a.Y(77)]],colors[1],2);
+for(let q=10;q<=100;q+=5)dot(a.g,a.X(q),a.Y(2+.75*q+8*Math.sin(.7*q)),colors[0]);
+c=canvas('portfolio');let sum=weights.reduce((a,b)=>a+b,0);
+weights.forEach((v,i)=>{let frac=sum?v/sum:0;document.querySelector('#w_'+i).textContent=(frac*100).toFixed(1)+'%';let y=35+i*75;text(c.g,['성숙 IP','성장 기획','실험 기획'][i],12,y);c.g.fillStyle='#e5edf1';c.g.fillRect(12,y+8,c.w-95,17);c.g.fillStyle=colors[i];c.g.fillRect(12,y+8,(c.w-95)*frac,17);text(c.g,(I*frac).toFixed(1),c.w-8,y+23,'right')});
+drawSurface();
+}
+function drawSurface(){
+let {g,w,h}=canvas('surface'),zs=[];for(let q=0;q<=100;q+=10)for(let I=50;I<=200;I+=15)zs.push(surfaceNPV(q,I));
+let zmin=Math.min(...zs),zmax=Math.max(...zs);
+function project(q,I,z){let u=q/100,v=(I-50)/150,zz=(z-zmin)/(zmax-zmin||1);let x=(u-.5)*1.3,y=(v-.5)*1.3;
+let X=x*Math.cos(angle)-y*Math.sin(angle),D=x*Math.sin(angle)+y*Math.cos(angle);
+return [w/2+X*w*.31,h*.62+D*h*tilt*.48-zz*h*.34];}
+let cells=[];for(let i=0;i<10;i++)for(let j=0;j<10;j++){
+let q=i*10,I=50+j*15,pts=[[q,I],[q+10,I],[q+10,I+15],[q,I+15]],dep=(q/100-.5)*Math.sin(angle)+(I-125)/150*Math.cos(angle);
+cells.push({dep,pts:pts.map(([q,I])=>project(q,I,surfaceNPV(q,I))),color:`hsl(${195-i*1.2}, 46%, ${37+i*2.1}%)`})}
+cells.sort((a,b)=>a.dep-b.dep).forEach(c=>path(g,c.pts,'#c5e0e8',.65,c.color));
+let p=project(state.q,state.I,surfaceNPV(state.q,state.I));dot(g,p[0],p[1],'#d55031',6);
+text(g,'선택점 NPV '+surfaceNPV(state.q,state.I).toFixed(2),10,16);
+text(g,'q: 창의성 · I: 투자액 · 높이: NPV',w/2,h-8,'center');
+}
+document.querySelector('#reset').onclick=()=>{state={...defaults};weights=[55,30,15];weights.forEach((v,i)=>document.querySelector('#a_'+i).value=v);angle=.65;tilt=.45;controls();draw()};
+function preset(cf){[state.cf1,state.cf2,state.cf3]=cf;controls();draw()}
+document.querySelector('#low').onclick=()=>preset([30,35,30]);document.querySelector('#base').onclick=()=>preset([45,45,40]);document.querySelector('#high').onclick=()=>preset([55,55,50]);
+let drag=null,cv=document.querySelector('#surface');cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;angle+=(e.clientX-drag[0])*.012;tilt+=(e.clientY-drag[1])*.008;drag=[e.clientX,e.clientY];drawSurface()};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+document.querySelector('#export').onclick=()=>{let s='I,discount_rate,CF1,CF2,CF3,creative_score,NPV,surface_NPV\n'+[state.I,state.r/100,...flows(),state.q,npv(state.I,state.r/100,flows()).toFixed(4),surfaceNPV(state.q,state.I).toFixed(4)].join(',');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='disney_financial_model.csv';a.click();URL.revokeObjectURL(a.href)};
+controls();draw();window.addEventListener('resize',draw);
+</script></html>
