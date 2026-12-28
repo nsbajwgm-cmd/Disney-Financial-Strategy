@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>디즈니 재무 모형 · MATLAB 연결</title>
+<style>
+body{margin:0;background:#eef3f6;color:#183448;font:16px/1.6 'Segoe UI','Malgun Gothic',sans-serif}
+header,section{padding:18px 4vw}header{background:#17354a;color:white}h1,p{margin:0}button{font:inherit;padding:9px 16px;margin:8px 6px 0 0;border:1px solid #819ba9;border-radius:8px;cursor:pointer;background:white;color:#17354a}iframe{display:block;width:100%;border:0;background:white}#model{height:85vh}#matlab{height:75vh} [hidden]{display:none!important}
+</style>
+<header><h1>예술적 창의성과 자본 선순환</h1><p>재무 모형과 MATLAB 인터랙티브 표면</p></header>
+<section><button id="original">기존 재무 모형</button><button id="show">MATLAB 3D 그래프</button>
+<p id="status">기존 모형의 슬라이더와 그래프를 사용할 수 있습니다.</p></section>
+<iframe id="model" title="기존 재무 모형" src="interactive_model.html"></iframe>
+<iframe id="matlab" title="MATLAB 내보내기 그래프" hidden></iframe>
+<script>
+const model=document.querySelector('#model'), mat=document.querySelector('#matlab'), status=document.querySelector('#status');
+document.querySelector('#original').onclick=()=>{model.hidden=false;mat.hidden=true;status.textContent='기존 모형의 슬라이더와 그래프를 사용할 수 있습니다.'};
+document.querySelector('#show').onclick=()=>{
+ if(!mat.getAttribute('src')) mat.src='disney_matlab_surface.html';
+ model.hidden=true;mat.hidden=false;status.textContent='MATLAB에서 생성한 disney_matlab_surface.html을 같은 폴더에 넣어 주세요. 그래프를 드래그하여 회전하세요.';
+};
+</script></html>
