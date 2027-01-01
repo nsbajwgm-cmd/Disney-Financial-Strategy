@@ -25,3 +25,7 @@ HTML 파일은 브라우저에서 바로 열 수 있습니다.
 ## 연구 범위
 
 모형과 시각화의 수치는 가상 가정이며 디즈니 내부 자료가 아닙니다. 창의성과 NPV 간 관계는 실증적으로 확인한 인과 효과가 아닙니다. 참고자료 중 제공 PDF에서 추출한 서지정보는 원문 확인이 필요합니다. MATLAB 코드는 MATLAB 환경에서 직접 실행 검증하지 못했습니다.
+
+## License
+
+This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org).
